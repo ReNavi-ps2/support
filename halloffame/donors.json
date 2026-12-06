@@ -1,0 +1,62 @@
+{
+  "_comment": "Donor list. consent:false entries are skipped. Fields: nick, tier (platinum/gold/silver/...), since (YYYY-MM), msg, consent.",
+  "title": "Hall of Fame",
+  "empty": "Be the first name on this alley!",
+  "page_size": 24,
+  "shuffle": 3,
+  "tiers": [
+    {
+      "id": "platinum",
+      "name": "Platinum",
+      "color": [
+        0.85,
+        0.95,
+        1.0
+      ],
+      "size": 1.6
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "color": [
+        1.0,
+        0.78,
+        0.3
+      ],
+      "size": 1.35
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "color": [
+        0.72,
+        0.78,
+        0.9
+      ],
+      "size": 1.15
+    },
+    {
+      "id": "supporter",
+      "name": "Supporter",
+      "color": [
+        0.35,
+        0.65,
+        1.0
+      ],
+      "size": 1.0
+    }
+  ],
+  "support": {
+    "plate": "Support ReNavi",
+    "title": "Support ReNavi",
+    "lines": [
+      "ReNavi is free. Donations pay for hardware, test",
+      "consoles and the time spent on the project."
+    ],
+    "links": [
+      "renavi-ps2.github.io/support"
+    ],
+    "qr_url": "https://renavi-ps2.github.io/support"
+  },
+  "donors": []
+}

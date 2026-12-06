@@ -1,0 +1,37 @@
+# Rebuilds the Hall of Fame data and HALL_OF_FAME.md whenever the donor list changes.
+# Repository layout (ReNavi-ps2/support, served by GitHub Pages from the root of main):
+#   index.html               the support page (QR code target: renavi-ps2.github.io/support)
+#   tools/halloffame/        build_hof.py (+ tools/pkgstore/build_pkgstore.py for em()/wrap())
+#   halloffame/donors.json   the list (nick, tier, since, msg, consent)
+#   halloffame/hof_data.ver, hof_data.tar.gz   fetched by consoles (rc.hofsync, hof= in servers.conf)
+# The channel script hof.amx ships with ReNavi itself and is not rebuilt here.
+name: Hall of Fame
+on:
+  push:
+    branches: [main]
+    paths: ['halloffame/donors.json', 'tools/halloffame/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ImageMagick and Noto CJK
+        run: sudo apt-get update && sudo apt-get install -y imagemagick fonts-noto-cjk
+      - name: Build pages, name atlases and HALL_OF_FAME.md
+        run: |
+          python3 tools/halloffame/build_hof.py --donors halloffame/donors.json --out halloffame \
+            --no-compile --markdown HALL_OF_FAME.md.part
+          { echo '# Hall of Fame'; echo; echo 'Thank you to everyone who supports ReNavi!'; echo;
+            if grep -qv '^<!--' HALL_OF_FAME.md.part; then cat HALL_OF_FAME.md.part;
+            else echo '_No names yet. Be the first on the list!_'; fi; } > HALL_OF_FAME.md
+          rm HALL_OF_FAME.md.part
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A halloffame HALL_OF_FAME.md
+          git diff --cached --quiet || git commit -m 'Hall of Fame: rebuild from donors.json'
+          git push

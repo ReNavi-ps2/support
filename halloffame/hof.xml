@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RESOURCE version="1.1" xmlns="http://www.scei.co.jp/bn/2002/">
+	<SCRIPT id="main" src="hof.amx" type="binary/small" />
+	<TEXT id="title">Hall of Fame</TEXT>
+	<TEXT id="empty">Be the first name on this alley!</TEXT>
+	<TEXT id="page"></TEXT>
+	<QR>img/qr_support.png</QR>
+	<RING>img/ring.png</RING>
+	<ATLAS rows="1">img/names_1_1.png</ATLAS>
+	<ITEM_LIST shuffle="3">
+		<ITEM id="0" tier="99" x="0.0" y="0.0" z="-200.0" size="1.80" r="1.00" g="0.45" b="0.60" plate="0" kind="support">
+			<INFO>
+				<LINE s="1">Support ReNavi</LINE>
+				<LINE s="0">ReNavi is free. Donations pay for hardware, test</LINE>
+				<LINE s="0">consoles and the time spent on the project.</LINE>
+				<LINE s="3">renavi-ps2.github.io/support</LINE>
+			</INFO>
+		</ITEM>
+	</ITEM_LIST>
+</RESOURCE>
