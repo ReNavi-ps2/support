@@ -6,9 +6,23 @@
 	<TEXT id="page"></TEXT>
 	<QR>img/qr_support.png</QR>
 	<RING>img/ring.png</RING>
-	<ATLAS rows="1">img/names_1_1.png</ATLAS>
+	<ATLAS rows="4">img/names_1_1.png</ATLAS>
 	<ITEM_LIST shuffle="3">
-		<ITEM id="0" tier="99" x="0.0" y="0.0" z="-200.0" size="1.80" r="1.00" g="0.45" b="0.60" plate="0" kind="support">
+		<ITEM id="0" tier="0" x="-190.0" y="0.0" z="-0.0" size="1.60" r="0.85" g="0.95" b="1.00" plate="0" kind="donor">
+			<INFO>
+				<LINE s="1">Armorant</LINE>
+				<LINE s="2">Platinum · since August 2023</LINE>
+				<LINE s="0">-</LINE>
+			</INFO>
+		</ITEM>
+		<ITEM id="1" tier="1" x="190.0" y="38.5" z="-560.0" size="1.35" r="1.00" g="0.78" b="0.30" plate="1" kind="donor">
+			<INFO>
+				<LINE s="1">Дракончик</LINE>
+				<LINE s="2">Gold · since September 2023</LINE>
+				<LINE s="0">-</LINE>
+			</INFO>
+		</ITEM>
+		<ITEM id="2" tier="99" x="0.0" y="0.0" z="-1320.0" size="1.80" r="1.00" g="0.45" b="0.60" plate="2" kind="support">
 			<INFO>
 				<LINE s="1">Support ReNavi</LINE>
 				<LINE s="0">ReNavi is free. Donations pay for hardware, test</LINE>

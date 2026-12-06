@@ -58,5 +58,18 @@
     ],
     "qr_url": "https://renavi-ps2.github.io/support"
   },
-  "donors": []
+  "donors": [
+    {
+      "nick": "Armorant",
+      "tier": "platinum",
+      "since": "2023-08",
+      "msg": "-"
+    },
+    {
+      "nick": "Дракончик",
+      "tier": "gold",
+      "since": "2023-09",
+      "msg": "-"
+    }
+  ]
 }
