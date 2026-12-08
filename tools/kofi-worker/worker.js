@@ -28,27 +28,41 @@ export default {
       return new Response('Method Not Allowed', { status: 405 });
     }
 
-    if (!env.KOFI_VERIFICATION_TOKEN || !env.GITHUB_TOKEN) {
+    const expectedToken = String(env.KOFI_VERIFICATION_TOKEN || '').trim();
+    const ghToken = String(env.GITHUB_TOKEN || '').trim();
+    if (!expectedToken || !ghToken) {
+      console.error('kofi: missing worker secrets');
       return jsonResponse({ error: 'missing worker secrets' }, 500);
     }
 
     let payload;
     try {
       payload = await parseKofiPayload(request);
-    } catch {
+    } catch (err) {
+      console.error('kofi: invalid payload', err.message);
       return jsonResponse({ error: 'invalid payload' }, 400);
     }
 
-    if (!payload || payload.verification_token !== env.KOFI_VERIFICATION_TOKEN) {
+    const gotToken = String(payload?.verification_token || '').trim();
+    if (!payload || gotToken !== expectedToken) {
+      console.error('kofi: token mismatch', {
+        gotLen: gotToken.length,
+        expectedLen: expectedToken.length,
+      });
       return jsonResponse({ error: 'invalid verification token' }, 401);
     }
 
     if (payload.is_public !== true) {
+      console.log('kofi: ignored not_public', {
+        from_name: payload.from_name,
+        type: payload.type,
+      });
       return jsonResponse({ status: 'ignored', reason: 'not_public' }, 200);
     }
 
     const fromName = String(payload.from_name || '').trim();
     if (!fromName) {
+      console.log('kofi: ignored empty_name');
       return jsonResponse({ status: 'ignored', reason: 'empty_name' }, 200);
     }
 
@@ -56,7 +70,7 @@ export default {
     const ghRes = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        Authorization: `Bearer ${ghToken}`,
         Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
         'User-Agent': 'renavi-kofi-worker',
@@ -78,9 +92,11 @@ export default {
 
     if (!ghRes.ok) {
       const errText = await ghRes.text();
+      console.error('kofi: github dispatch failed', { status: ghRes.status, detail: errText });
       return jsonResponse({ error: 'github dispatch failed', status: ghRes.status, detail: errText }, 502);
     }
 
+    console.log('kofi: dispatched', { from_name: fromName, type: payload.type });
     return jsonResponse({ status: 'dispatched', nick: fromName }, 200);
   },
 };

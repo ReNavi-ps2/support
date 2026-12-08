@@ -2,5 +2,8 @@ name = "renavi-kofi-webhook"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[observability]
+enabled = true
+
 [vars]
 GITHUB_REPO = "ReNavi-ps2/support"
