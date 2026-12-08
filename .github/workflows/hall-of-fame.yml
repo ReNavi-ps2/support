@@ -51,12 +51,18 @@ jobs:
       - name: Register donor from dispatch
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch'
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          DONOR_IS_PUBLIC: ${{ format('{0}', github.event.client_payload.is_public) }}
           DONOR_NICK: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.from_name || inputs.nick }}
           DONOR_MSG: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.message || inputs.msg }}
           DONOR_TIER: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.tier || inputs.tier || 'auto' }}
           DONOR_SINCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.timestamp || inputs.since }}
           DONOR_AMOUNT: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.amount || '' }}
         run: |
+          if [ "$EVENT_NAME" = "repository_dispatch" ] && [ "$DONOR_IS_PUBLIC" != "true" ]; then
+            echo "Skipping non-public Ko-fi donation"
+            exit 0
+          fi
           if [ -n "$DONOR_NICK" ]; then
             python3 tools/halloffame/add_donor.py \
               --donors halloffame/donors.json \
@@ -78,12 +84,14 @@ jobs:
           rm HALL_OF_FAME.md.part
       - name: Commit
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          DONOR_IS_PUBLIC: ${{ format('{0}', github.event.client_payload.is_public) }}
           DONOR_NICK: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.from_name || inputs.nick }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A halloffame HALL_OF_FAME.md
-          if [ -n "$DONOR_NICK" ]; then
+          if [ -n "$DONOR_NICK" ] && { [ "$EVENT_NAME" != "repository_dispatch" ] || [ "$DONOR_IS_PUBLIC" = "true" ]; }; then
             MSG="Hall of Fame: add $DONOR_NICK"
           else
             MSG="Hall of Fame: rebuild from donors.json"
