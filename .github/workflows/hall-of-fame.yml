@@ -1,7 +1,8 @@
-# Rebuilds the Hall of Fame data and HALL_OF_FAME.md whenever the donor list changes.
+# Rebuilds the Hall of Fame data and HALL_OF_FAME.md whenever the donor list changes,
+# on manual workflow_dispatch (with optional donor registration), or via repository_dispatch (kofi_donation).
 # Repository layout (ReNavi-ps2/support, served by GitHub Pages from the root of main):
 #   index.html               the support page (QR code target: renavi-ps2.github.io/support)
-#   tools/halloffame/        build_hof.py (+ tools/pkgstore/build_pkgstore.py for em()/wrap())
+#   tools/halloffame/        build_hof.py, add_donor.py (+ tools/pkgstore/build_pkgstore.py for em()/wrap())
 #   halloffame/donors.json   the list (nick, tier, since, msg, consent)
 #   halloffame/hof_data.ver, hof_data.tar.gz   fetched by consoles (rc.hofsync, hof= in servers.conf)
 # The channel script hof.amx ships with ReNavi itself and is not rebuilt here.
@@ -11,6 +12,35 @@ on:
     branches: [main]
     paths: ['halloffame/donors.json', 'tools/halloffame/**']
   workflow_dispatch:
+    inputs:
+      nick:
+        description: 'Donor nickname (leave empty to only rebuild)'
+        required: false
+        default: ''
+        type: string
+      msg:
+        description: 'Optional donor comment'
+        required: false
+        default: ''
+        type: string
+      tier:
+        description: 'Tier (auto = platinum during launch week)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - platinum
+          - gold
+          - silver
+          - supporter
+      since:
+        description: 'YYYY-MM (default: current month)'
+        required: false
+        default: ''
+        type: string
+  repository_dispatch:
+    types: [kofi_donation]
 permissions:
   contents: write
 jobs:
@@ -18,6 +48,24 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Register donor from dispatch
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch'
+        env:
+          DONOR_NICK: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.from_name || inputs.nick }}
+          DONOR_MSG: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.message || inputs.msg }}
+          DONOR_TIER: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.tier || inputs.tier || 'auto' }}
+          DONOR_SINCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.timestamp || inputs.since }}
+          DONOR_AMOUNT: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.amount || '' }}
+        run: |
+          if [ -n "$DONOR_NICK" ]; then
+            python3 tools/halloffame/add_donor.py \
+              --donors halloffame/donors.json \
+              --nick "$DONOR_NICK" \
+              --msg "$DONOR_MSG" \
+              --tier "$DONOR_TIER" \
+              --since "$DONOR_SINCE" \
+              --amount "$DONOR_AMOUNT"
+          fi
       - name: Install ImageMagick and Noto CJK
         run: sudo apt-get update && sudo apt-get install -y imagemagick fonts-noto-cjk
       - name: Build pages, name atlases and HALL_OF_FAME.md
@@ -29,9 +77,16 @@ jobs:
             else echo '_No names yet. Be the first on the list!_'; fi; } > HALL_OF_FAME.md
           rm HALL_OF_FAME.md.part
       - name: Commit
+        env:
+          DONOR_NICK: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.from_name || inputs.nick }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A halloffame HALL_OF_FAME.md
-          git diff --cached --quiet || git commit -m 'Hall of Fame: rebuild from donors.json'
+          if [ -n "$DONOR_NICK" ]; then
+            MSG="Hall of Fame: add $DONOR_NICK"
+          else
+            MSG="Hall of Fame: rebuild from donors.json"
+          fi
+          git diff --cached --quiet || git commit -m "$MSG"
           git push

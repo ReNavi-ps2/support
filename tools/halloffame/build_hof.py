@@ -148,9 +148,11 @@ def build(cfg, out):
     pages = [donors[k:k + size] for k in range(0, len(donors), size)] or [[]]
     sup = cfg['support']
 
-    if os.path.isdir(os.path.join(out, 'img')):
-        shutil.rmtree(os.path.join(out, 'img'))
-    os.makedirs(os.path.join(out, 'img'))
+    img_dir = os.path.join(out, 'img')
+    os.makedirs(img_dir, exist_ok=True)
+    for f in os.listdir(img_dir):
+        if f.endswith('.png') and (f.startswith('names_') or f == 'ring.png'):
+            os.remove(os.path.join(img_dir, f))
     for f in os.listdir(out):
         if f.startswith('hof') and f.endswith('.xml'):
             os.remove(os.path.join(out, f))
@@ -159,11 +161,13 @@ def build(cfg, out):
     qr_rel = 'img/qr_support.png'
     qr_dst = os.path.join(out, qr_rel)
     qr_cached = os.path.join(SERVER, 'tools', 'tm2', 'qr_support.png')
+    make_qr = os.path.join(SERVER, 'tools', 'make_qr.py')
     if qr_url == 'https://renavi-ps2.github.io/support' and os.path.exists(qr_cached):
         shutil.copy2(qr_cached, qr_dst)
-    else:
-        subprocess.run(['python3', os.path.join(SERVER, 'tools', 'make_qr.py'),
-                        qr_url, qr_dst, '--size', '128'], check=True)
+    elif os.path.exists(make_qr):
+        subprocess.run(['python3', make_qr, qr_url, qr_dst, '--size', '128'], check=True)
+    elif not os.path.exists(qr_dst):
+        sys.exit(f'missing {qr_dst} and {make_qr}')
 
     ring_rel = 'img/ring.png'
     write_ring_png(os.path.join(out, ring_rel))

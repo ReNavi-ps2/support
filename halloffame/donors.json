@@ -61,7 +61,7 @@
   "donors": [
     {
       "nick": "Armorant",
-      "tier": "platinum",
+      "tier": "gold",
       "since": "2023-08",
       "msg": "-"
     },
@@ -70,6 +70,12 @@
       "tier": "gold",
       "since": "2023-09",
       "msg": "-"
+    },
+    {
+      "nick": "nuno6573",
+      "tier": "platinum",
+      "since": "2026-12",
+      "msg": "Thanks for your work^^"
     }
   ]
 }
